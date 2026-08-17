@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-playfair: 'Playfair Display', serif;
+  --font-inter: 'Inter', sans-serif;
+}
+
+body {
+  background-color: #070E0B;
+  color: #FAF7F2;
+  font-family: var(--font-inter), sans-serif;
+  overflow-x: hidden;
+  selection-background-color: #1F3C31;
+  selection-color: #C5A059;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #070E0B;
+}
+::-webkit-scrollbar-thumb {
+  background: #172B23;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #2A4F41;
+}
+
+/* Editorial Typography Helpers */
+.font-editorial {
+  font-family: 'Playfair Display', 'Cinzel', serif;
+}
+
+.text-gold-gradient {
+  background: linear-gradient(135deg, #FAF7F2 0%, #D4AF37 50%, #C5A059 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-muted-beige {
+  color: #E6DEC8;
+}
+
+/* Custom Dark Glassmorphism */
+.glass-panel {
+  background: rgba(17, 34, 27, 0.65);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.glass-card {
+  background: linear-gradient(160deg, rgba(23, 43, 35, 0.6) 0%, rgba(12, 24, 19, 0.85) 100%);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(197, 160, 89, 0.15);
+}
+
+/* Smooth Image Reveal */
+.img-container {
+  overflow: hidden;
+  border-radius: 1.5rem;
+}
+
+.img-container img {
+  transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.img-container:hover img {
+  transform: scale(1.04);
+}

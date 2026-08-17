@@ -1,0 +1,102 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String         @id @default(uuid())
+  name          String
+  email         String         @unique
+  phone         String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  leads         Lead[]
+  consultations Consultation[]
+}
+
+model Lead {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String
+  email        String?
+  address      String?
+  requirement  String?
+  status       String   @default("NEW LEAD") // NEW LEAD, CONTACTED, FOLLOW-UP, CONVERTED, PAYMENT PENDING, PAID, BOOKED, COMPLETED, CANCELLED
+  source       String   @default("Website Inquiry")
+  lastContacted DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+}
+
+model Consultation {
+  id             String          @id @default(uuid())
+  userId         String?
+  user           User?           @relation(fields: [userId], references: [id])
+  customerName   String
+  customerEmail  String
+  customerPhone  String
+  address        String?
+  city           String?
+  homeType       String          // 1 BHK, 2 BHK, 3 BHK, 4 BHK+, Individual Room
+  selectedRooms  String          // JSON array of selected room types
+  style          String          // Indian Minimalist, Japandi, Warm Minimal, etc.
+  budget         String          // Budget tier
+  priceAmount    Int             @default(4999) // in INR
+  status         String          @default("PAYMENT PENDING") // PAYMENT PENDING, PAID, BOOKED, COMPLETED, CANCELLED
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  images         UploadedImage[]
+  payment        Payment?
+  booking        Booking?
+}
+
+model UploadedImage {
+  id             String       @id @default(uuid())
+  consultationId String
+  consultation   Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  roomType       String       // Bedroom, Living Room, etc.
+  angle          String?      // Main View, Opposite View, Window/Light, Furniture
+  imageUrl       String       // Base64 or URL
+  createdAt      DateTime     @default(now())
+}
+
+model Payment {
+  id               String       @id @default(uuid())
+  consultationId   String       @unique
+  consultation     Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  razorpayOrderId  String       @unique
+  razorpayPaymentId String?     @unique
+  razorpaySignature String?
+  amount           Int          // Amount in INR
+  currency         String       @default("INR")
+  status           String       @default("PENDING") // PENDING, SUCCESS, FAILED
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
+}
+
+model Booking {
+  id              String       @id @default(uuid())
+  consultationId  String       @unique
+  consultation    Consultation @relation(fields: [consultationId], references: [id], onDelete: Cascade)
+  calendarEventId String?
+  bookingDate     String       // YYYY-MM-DD
+  startTime       String       // HH:MM AM/PM
+  endTime         String       // HH:MM AM/PM
+  status          String       @default("CONFIRMED") // CONFIRMED, RESCHEDULED, CANCELLED
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(uuid())
+  eventType String   // visit, form_start, form_step, form_complete, payment_attempt, payment_success, booking_complete
+  path      String?
+  metadata  String?  // JSON string
+  createdAt DateTime @default(now())
+}
